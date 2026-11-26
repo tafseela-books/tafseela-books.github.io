@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفصيلة | اطلب كتاب طفلك</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: #FFF7F0;
+    color: #333;
+    padding: 16px;
+    line-height: 1.7;
+  }
+  .card {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .header { text-align: center; margin-bottom: 20px; }
+  .header h1 { font-size: 26px; color: #E55A8A; margin-bottom: 4px; }
+  .header p { font-size: 15px; color: #777; }
+  label { display: block; font-weight: bold; font-size: 15px; margin: 14px 0 6px; }
+  input[type=text], input[type=tel], input[type=number], select, textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 2px solid #eee;
+    border-radius: 10px;
+    background: #FAFAFA;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #E55A8A; outline: none; background: #fff; }
+  .books { display: flex; flex-direction: column; gap: 8px; }
+  .book-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid #eee;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 15px;
+    cursor: pointer;
+    background: #FAFAFA;
+  }
+  .book-option input { width: 18px; height: 18px; accent-color: #E55A8A; }
+  .book-option.selected { border-color: #E55A8A; background: #FFF0F5; }
+  .hint { font-size: 13px; color: #999; margin-top: 4px; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: bold;
+    font-family: inherit;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 18px;
+  }
+  .btn-wa { background: #25D366; color: #fff; }
+  .btn-copy { background: #fff; color: #E55A8A; border: 2px solid #E55A8A; margin-top: 10px; }
+  .note {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+  }
+  .error { color: #C0392B; font-size: 14px; margin-top: 8px; display: none; }
+  #copyMsg { color: #2E7D32; font-size: 14px; text-align: center; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>تفصيلة 🎨</h1>
+    <p>كتب تلوين وتعليم للأطفال — اطلب كتاب طفلك من هنا</p>
+  </div>
+
+  <form id="orderForm" novalidate>
+    <label>نوع الكتاب</label>
+    <div class="books" id="bookOptions">
+      <label class="book-option" style="margin:0">
+        <input type="radio" name="bookType" value="كتاب تلوين" checked>
+        <span>كتاب تلوين 🖍️</span>
+      </label>
+      <label class="book-option" style="margin:0">
+        <input type="radio" name="bookType" value="كتاب تعليمي - حروف إنجليزي">
+        <span>كتاب تعليمي (حروف إنجليزي) 🔤</span>
+      </label>
+      <label class="book-option" style="margin:0">
+        <input type="radio" name="bookType" value="كتاب مخصص باسم وصورة الطفل">
+        <span>كتاب مخصص باسم وصورة طفلك ⭐</span>
+      </label>
+    </div>
+    <p class="hint" id="customHint" style="display:none">لو اخترت الكتاب المخصص، هتبعت صورة الطفل في الواتساب بعد إرسال الطلب.</p>
+
+    <label for="childName">اسم الطفل *</label>
+    <input type="text" id="childName" placeholder="مثال: يوسف">
+
+    <label for="childAge">سن الطفل</label>
+    <select id="childAge">
+      <option value="3-4 سنين">3-4 سنين</option>
+      <option value="5-6 سنين" selected>5-6 سنين</option>
+      <option value="7-8 سنين">7-8 سنين</option>
+      <option value="أكبر من 8">أكبر من 8</option>
+    </select>
+
+    <label for="copies">عدد النسخ</label>
+    <input type="number" id="copies" value="1" min="1" max="20">
+
+    <label for="gov">المحافظة</label>
+    <input type="text" id="gov" placeholder="مثال: المنوفية">
+
+    <label for="phone">رقم موبايل للتواصل (اختياري)</label>
+    <input type="tel" id="phone" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right">
+
+    <label for="notes">ملاحظات (اختياري)</label>
+    <textarea id="notes" rows="2" placeholder="أي تفاصيل تانية عايز تضيفها"></textarea>
+
+    <div class="error" id="errorMsg">من فضلك اكتب اسم الطفل الأول 🙏</div>
+
+    <button type="button" class="btn btn-wa" id="waBtn">ابعت الطلب على واتساب 📲</button>
+    <button type="button" class="btn btn-copy" id="copyBtn">انسخ تفاصيل الطلب 📋</button>
+    <div id="copyMsg">اتنسخ! الصقه في أي محادثة واتساب ✅</div>
+  </form>
+
+  <p class="note">بعد إرسال الطلب هنرد عليك على واتساب لتأكيد السعر والدفع بالمحفظة الإلكترونية.</p>
+</div>
+
+<script>
+var OWNER_NUMBER = "201094309105";
+
+function getValue(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function selectedBookType() {
+  var radios = document.getElementsByName("bookType");
+  for (var i = 0; i < radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return "";
+}
+
+function buildOrderText() {
+  var lines = [];
+  lines.push("طلب جديد من صفحة تفصيلة 🎨");
+  lines.push("📖 نوع الكتاب: " + selectedBookType());
+  lines.push("👶 اسم الطفل: " + getValue("childName"));
+  lines.push("🎂 السن: " + getValue("childAge"));
+  lines.push("🔢 عدد النسخ: " + (getValue("copies") || "1"));
+  var gov = getValue("gov");
+  if (gov) lines.push("📍 المحافظة: " + gov);
+  var phone = getValue("phone");
+  if (phone) lines.push("📱 موبايل للتواصل: " + phone);
+  var notes = getValue("notes");
+  if (notes) lines.push("📝 ملاحظات: " + notes);
+  return lines.join("\n");
+}
+
+function buildWhatsAppUrl() {
+  return "https://wa.me/" + OWNER_NUMBER + "?text=" + encodeURIComponent(buildOrderText());
+}
+
+function validate() {
+  var ok = getValue("childName").length > 0;
+  document.getElementById("errorMsg").style.display = ok ? "none" : "block";
+  return ok;
+}
+
+document.getElementById("waBtn").addEventListener("click", function () {
+  if (!validate()) return;
+  window.open(buildWhatsAppUrl(), "_blank");
+});
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  if (!validate()) return;
+  var text = buildOrderText();
+  function done() {
+    var m = document.getElementById("copyMsg");
+    m.style.display = "block";
+    setTimeout(function () { m.style.display = "none"; }, 3000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+});
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+var bookRadios = document.getElementsByName("bookType");
+for (var i = 0; i < bookRadios.length; i++) {
+  bookRadios[i].addEventListener("change", function () {
+    var opts = document.querySelectorAll(".book-option");
+    for (var j = 0; j < opts.length; j++) {
+      opts[j].classList.remove("selected");
+    }
+    this.parentNode.classList.add("selected");
+    document.getElementById("customHint").style.display =
+      (this.value.indexOf("مخصص") !== -1) ? "block" : "none";
+  });
+}
+document.querySelector(".book-option").classList.add("selected");
+</script>
+</body>
+</html>
